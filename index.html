@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="kk" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroRead Pro — Speed Reading Neuro-Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-900/85 border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-teal-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <i class="fa-solid fa-brain text-white text-base"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-base sm:text-lg tracking-tight neon-gradient-text">NeuroRead</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 tracking-wider">PRO</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="headerLevelBadge" class="font-mono-tech text-[10px] font-bold px-1.5 py-0.2 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40">L1</span>
+              <span id="headerRankTitle" class="text-[11px] font-medium text-slate-300 truncate max-w-[115px]">Junior Reader</span>
+            </div>
+          </div>
+        </div>
+        <div class="hidden sm:flex flex-col w-32 md:w-36 pl-2 border-l border-slate-800">
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400 mb-1">
+            <span>XP</span>
+            <span id="headerXpText">0 / 250 XP</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div id="headerXpBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="order-3 xl:order-2 w-full xl:w-auto overflow-x-auto no-scrollbar" aria-label="Main Modules">
+        <div class="flex items-center gap-1.5 pb-0.5 xl:pb-0 min-w-max">
+          <button type="button" data-tab="rsvp" class="nav-tab active text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-indigo-400"></i>
+            <span data-i18n="tab_rsvp">RSVP Spritz</span>
+          </button>
+          <button type="button" data-tab="schulte" class="nav-tab text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-table-cells text-teal-400"></i>
+            <span data-i18n="tab_schulte">Шульте кестесі</span>
+          </button>
+          <button type="button" data-tab="tachisto" class="nav-tab text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-eye text-sky-400"></i>
+            <span data-i18n="tab_tachisto">Көру &amp; Тахисто</span>
+          </button>
+          <button type="button" data-tab="pacer" class="nav-tab text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-wave-square text-violet-400"></i>
+            <span data-i18n="tab_pacer">Метроном &amp; Пейсер</span>
+          </button>
+          <button type="button" data-tab="diagnostic" class="nav-tab text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-gauge-high text-rose-400"></i>
+            <span data-i18n="tab_diagnostic">WPM Диагностика</span>
+          </button>
+          <button type="button" data-tab="analytics" class="nav-tab text-xs sm:text-[13px] font-semibold px-3 py-2 rounded-xl border border-transparent flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i>
+            <span data-i18n="tab_analytics">Аналитика</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="order-2 xl:order-3 flex items-center gap-2">
+        <button type="button" id="openWarmupBtn" class="text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/35 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-dumbbell"></i>
+          <span class="hidden md:inline" data-i18n="btn_warmup">Нейро-қыздырыну</span>
+        </button>
+
+        <div class="flex items-center rounded-xl bg-slate-950/70 border border-slate-800 p-0.5 text-[11px] font-bold">
+          <button type="button" data-lang="kz" class="lang-btn px-2 py-1 rounded-lg bg-indigo-600 text-white transition">KZ</button>
+          <button type="button" data-lang="ru" class="lang-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition">RU</button>
+          <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition">EN</button>
+        </div>
+
+        <button type="button" id="soundToggleBtn" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-teal-400 flex items-center justify-center transition" aria-label="Sound Toggle">
+          <i id="soundToggleIcon" class="fa-solid fa-volume-high text-sm"></i>
+        </button>
+
+        <div class="flex items-center gap-1.5 pl-1.5 border-l border-slate-800">
+          <button type="button" id="headerUserBtn" class="flex items-center gap-2 pr-2 py-1 pl-1 rounded-xl hover:bg-slate-800/70 transition text-left">
+            <img id="headerAvatar" src="" alt="User" class="w-8 h-8 rounded-full object-cover border border-indigo-400/50 bg-slate-800">
+            <div class="hidden sm:block leading-tight max-w-[115px]">
+              <div id="headerUserName" class="text-xs font-semibold text-slate-100 truncate">Қонақ Оқушы</div>
+              <div id="headerUserMeta" class="font-mono-tech text-[10px] text-slate-400 truncate">L1 · 0 XP</div>
+            </div>
+          </button>
+          <button type="button" id="logoutBtn" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center transition" title="Logout">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+    <!-- 1. RSVP SPRITZ MODULE -->
+    <section id="module-rsvp" class="module-section active space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-indigo-400"></i>
+              <span data-i18n="rsvp_title">RSVP (Spritz) Жылдам оқу</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="rsvp_subtitle">Көзді орталық қызыл ORP нүктесінде ұстап, сөздерді бірден қабылдаңыз.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono-tech text-xs">
+            <span id="rsvpProgressText" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-slate-200">1 / 1 (0%)</span>
+            <span id="rsvpTimer" class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-teal-300">00:00</span>
+            <span id="rsvpWpmBadge" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold">350 WPM</span>
+          </div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+          <div id="rsvpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-teal-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+
+        <div class="rsvp-stage rounded-2xl px-4 sm:px-8 py-10 sm:py-16 flex flex-col justify-between min-h-[210px] sm:min-h-[260px]">
+          <div class="rsvp-guide-top"></div>
+          <div class="my-8 sm:my-10 overflow-hidden">
+            <div class="rsvp-word-row font-mono-tech text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight">
+              <span id="rsvpWordLeft" class="rsvp-left text-slate-100"></span>
+              <span id="rsvpWordOrp" class="rsvp-center orp-focus"></span>
+              <span id="rsvpWordRight" class="rsvp-right text-slate-100"></span>
+            </div>
+          </div>
+          <div class="rsvp-guide-bottom"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-subtle rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="rsvp_speed_label">Оқу жылдамдығы</span>
+              <span id="rsvpWpmLabel" class="font-mono-tech text-sm font-bold text-indigo-300">350 WPM</span>
+            </div>
+            <input id="rsvpWpmSlider" type="range" min="100" max="1000" step="10" value="350" class="cyber-range w-full">
+            <div class="flex items-center gap-2">
+              <button type="button" id="rsvpPrevBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" aria-label="Previous">
+                <i class="fa-solid fa-backward-step"></i>
+              </button>
+              <button type="button" id="rsvpPlayBtn" class="btn-cyber-primary flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                <i id="rsvpPlayIcon" class="fa-solid fa-play"></i>
+                <span id="rsvpPlayText" data-i18n="rsvp_start">Бастау (Бос орын)</span>
+              </button>
+              <button type="button" id="rsvpNextBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" aria-label="Next">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button type="button" id="rsvpResetBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" aria-label="Reset">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-subtle rounded-2xl p-4 space-y-4">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="rsvp_chunk_label">Сөз үлесі &amp; Фокус</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-rsvp-chunk="1" class="rsvp-chunk-btn py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-400/60 transition" data-i18n="rsvp_chunk_1">1 сөз</button>
+              <button type="button" data-rsvp-chunk="2" class="rsvp-chunk-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-indigo-500/50 transition" data-i18n="rsvp_chunk_2">2 сөз</button>
+              <button type="button" data-rsvp-chunk="3" class="rsvp-chunk-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-indigo-500/50 transition" data-i18n="rsvp_chunk_3">3 сөз</button>
+            </div>
+            <div class="space-y-2.5 pt-1">
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
+                <input id="rsvpOrpCheck" type="checkbox" checked class="w-4 h-4 rounded accent-rose-500">
+                <span data-i18n="rsvp_orp_opt">Қызыл ORP фокусын бөлектеу</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer select-none">
+                <input id="rsvpPunctCheck" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500">
+                <span data-i18n="rsvp_punct_opt">Тыныс белгілерінде кідіру</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-subtle rounded-2xl p-4 space-y-3">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="rsvp_library_label">Информатика мәтіндер қоры</span>
+            <select id="rsvpTextSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="rsvpOpenPasteBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 border border-slate-700 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-paste text-indigo-400"></i>
+                <span data-i18n="rsvp_paste_btn">Мәтін қою</span>
+              </button>
+              <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-file-arrow-up text-teal-400"></i>
+                <span data-i18n="rsvp_file_btn">Файл (.txt)</span>
+                <input id="rsvpFileInput" type="file" accept=".txt" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SCHULTE TABLE MODULE -->
+    <section id="module-schulte" class="module-section space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="glass-subtle rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="schulte_target_label">ІЗДЕЛЕТІН ЭЛЕМЕНТ</div>
+            <div class="mt-1 flex items-center justify-center gap-2">
+              <span id="schulteTarget" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-teal-400">1</span>
+              <span id="schulteTargetSub" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
+          </div>
+          <div class="glass-subtle rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="schulte_time_label">УАҚЫТ</div>
+            <div id="schulteTimer" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-white mt-1">00.00</div>
+          </div>
+          <div class="glass-subtle rounded-2xl p-3 sm:p-4 text-center">
+            <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="schulte_errors_label">ҚАТЕЛЕР</div>
+            <div id="schulteErrors" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-schulte-size="3" class="schulte-size-btn px-3 py-1.5 rounded-xl text-xs font-bold font-mono-tech bg-slate-800/80 text-slate-300 border border-slate-700 transition">3×3</button>
+            <button type="button" data-schulte-size="4" class="schulte-size-btn px-3 py-1.5 rounded-xl text-xs font-bold font-mono-tech bg-slate-800/80 text-slate-300 border border-slate-700 transition">4×4</button>
+            <button type="button" data-schulte-size="5" class="schulte-size-btn px-3 py-1.5 rounded-xl text-xs font-bold font-mono-tech bg-indigo-600 text-white border border-indigo-400/60 transition">5×5</button>
+            <button type="button" data-schulte-size="6" class="schulte-size-btn px-3 py-1.5 rounded-xl text-xs font-bold font-mono-tech bg-slate-800/80 text-slate-300 border border-slate-700 transition">6×6</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-schulte-mode="numbers" class="schulte-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white border border-teal-400/60 transition" data-i18n="schulte_mode_numbers">Сандар</button>
+            <button type="button" data-schulte-mode="gorbov" class="schulte-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 transition" data-i18n="schulte_mode_gorbov">Горбов (Қыз/Қара)</button>
+            <button type="button" data-schulte-mode="letters" class="schulte-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 transition" data-i18n="schulte_mode_letters">Инфо-Код (A-Z)</button>
+          </div>
+
+          <button type="button" id="schulteResetBtn" class="btn-cyber-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-shuffle"></i>
+            <span data-i18n="schulte_new_btn">Жаңа кесте</span>
+          </button>
+        </div>
+
+        <div class="relative py-2">
+          <div id="schulteGrid" class="schulte-grid"></div>
+        </div>
+
+        <div id="schulteResultBanner" class="hidden glass-subtle rounded-2xl p-4 border-teal-500/40 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center">
+              <i class="fa-solid fa-trophy text-lg"></i>
+            </div>
+            <div>
+              <div id="schulteResultTitle" class="font-bold text-white text-sm sm:text-base"></div>
+              <div id="schulteResultMeta" class="text-xs text-slate-300 font-mono-tech"></div>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono-tech text-xs font-bold">+30 XP</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TACHISTOSCOPE MODULE -->
+    <section id="module-tachisto" class="module-section space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-eye text-sky-400"></i>
+              <span data-i18n="tachisto_title">Көру жады &amp; Тахистоскоп</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="tachisto_subtitle">Қысқа жарқ ету кезінде сандар немесе информатика терминдерін есте сақтап енгізіңіз.</p>
+          </div>
+          <div class="flex items-center gap-2 font-mono-tech text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200"><span data-i18n="tachisto_round_lbl">Раунд</span>: <strong id="tachistoRound" class="text-indigo-300">1 / 5</strong></span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200"><span data-i18n="tachisto_acc_lbl">Дәлдік</span>: <strong id="tachistoAccuracy" class="text-teal-300">100%</strong></span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200"><i class="fa-solid fa-fire text-amber-400 mr-1"></i><strong id="tachistoStreak">0</strong></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-subtle rounded-2xl p-4 space-y-2.5">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="tachisto_mode_lbl">Жаттығу түрі</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-tachisto-mode="numbers" class="tachisto-mode-btn py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-400/60 transition" data-i18n="tachisto_mode_nums">Сандар</button>
+              <button type="button" data-tachisto-mode="terms" class="tachisto-mode-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 transition" data-i18n="tachisto_mode_terms">IT терминдер</button>
+            </div>
+          </div>
+
+          <div class="glass-subtle rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold uppercase tracking-wider text-slate-400" data-i18n="tachisto_speed_lbl">Көрсету уақыты</span>
+              <span id="tachistoSpeedLabel" class="font-mono-tech font-bold text-teal-300">250 ms</span>
+            </div>
+            <input id="tachistoSpeedSlider" type="range" min="100" max="500" step="25" value="250" class="cyber-range w-full">
+          </div>
+
+          <div class="glass-subtle rounded-2xl p-4 space-y-2.5">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="tachisto_len_lbl">Күрделілік (сан ұзындығы)</span>
+            <select id="tachistoLengthSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-teal-500">
+              <option value="4">4 digits</option>
+              <option value="5">5 digits</option>
+              <option value="6" selected>6 digits</option>
+              <option value="7">7 digits</option>
+              <option value="8">8 digits</option>
+              <option value="9">9 digits</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tachisto-flash-box rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3">
+          <div id="tachistoDisplay" class="font-mono-tech text-3xl sm:text-5xl font-extrabold tracking-widest text-slate-100 min-h-[60px] flex items-center justify-center">
+            <span class="text-slate-500 text-base sm:text-lg font-sans font-medium" data-i18n="tachisto_ready_hint">Бастау үшін «Көрсету» батырмасын басыңыз</span>
+          </div>
+          <div id="tachistoFeedback" class="text-sm font-medium min-h-[24px]"></div>
+        </div>
+
+        <form id="tachistoForm" class="flex flex-col sm:flex-row gap-3">
+          <input id="tachistoInput" type="text" autocomplete="off" spellcheck="false" disabled class="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-4 py-3 font-mono-tech text-base sm:text-lg text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 disabled:opacity-50" placeholder="...">
+          <div class="flex gap-2">
+            <button type="button" id="tachistoStartBtn" class="btn-cyber-primary px-5 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span data-i18n="tachisto_flash_btn">Көрсету</span>
+            </button>
+            <button type="submit" id="tachistoCheckBtn" disabled class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-40 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check"></i>
+              <span data-i18n="tachisto_check_btn">Тексеру</span>
+            </button>
+            <button type="button" id="tachistoResetBtn" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" aria-label="Reset">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. METRONOME & OPTICAL PACER MODULE -->
+    <section id="module-pacer" class="module-section space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-drum text-indigo-400"></i>
+                  <span data-i18n="pacer_metro_title">Ритмдік Метроном (Web Audio)</span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5" data-i18n="pacer_metro_desc">Іштей дауыстап оқуды (субвокализацияны) басуға арналған дыбыстық ырғақ.</p>
+              </div>
+              <div id="metronomePulse" class="metronome-pulse w-12 h-12 rounded-2xl bg-slate-900 border border-teal-500/40 flex items-center justify-center font-mono-tech text-sm font-bold text-teal-300">90</div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-400 uppercase font-semibold">BPM</span>
+                <span id="pacerBpmLabel" class="font-mono-tech font-bold text-indigo-300">90 BPM</span>
+              </div>
+              <input id="pacerBpmSlider" type="range" min="40" max="240" step="5" value="90" class="cyber-range w-full">
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" id="metronomeToggleBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                <i id="metronomeToggleIcon" class="fa-solid fa-play"></i>
+                <span id="metronomeToggleText" data-i18n="pacer_metro_start">Метрономды қосу</span>
+              </button>
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="pacerSyncCheck" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500">
+                <span data-i18n="pacer_sync_opt">Пейсермен бірге ырғақ қосу</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-bars-staggered text-teal-400"></i>
+                  <span data-i18n="pacer_opt_title">Оптикалық Пейсер</span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5" data-i18n="pacer_opt_desc">Белсенді жолмен бірге көзді төмен қарай бірқалыпты жылжытыңыз.</p>
+              </div>
+              <span id="pacerLineInfo" class="font-mono-tech text-xs px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-teal-300">0 / 0</span>
+            </div>
+
+            <select id="pacerTextSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-teal-500"></select>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="pacerStartBtn" class="btn-cyber-primary flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+                <i id="pacerStartIcon" class="fa-solid fa-play"></i>
+                <span id="pacerStartText" data-i18n="pacer_start">Пейсерді бастау</span>
+              </button>
+              <button type="button" id="pacerResetBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pacerLinesContainer" class="glass-subtle rounded-2xl p-4 sm:p-6 max-h-[420px] overflow-y-auto space-y-1.5 text-sm sm:text-base leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- 5. WPM & ERS DIAGNOSTIC MODULE -->
+    <section id="module-diagnostic" class="module-section space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high text-rose-400"></i>
+              <span data-i18n="diag_title">WPM &amp; ERS Диагностикасы</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="diag_subtitle">Мәтінді уақытқа оқып, 5 бақылау сұрағы арқылы тиімді оқу жылдамдығын (ERS) анықтаңыз.</p>
+          </div>
+          <span class="font-mono-tech text-xs px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-indigo-300">ERS = WPM × Comp%</span>
+        </div>
+
+        <div id="diagIntro" class="space-y-5">
+          <div id="diagLevelCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          <div class="flex justify-center">
+            <button type="button" id="diagStartBtn" class="btn-cyber-primary px-7 py-3 rounded-xl text-sm sm:text-base font-bold flex items-center gap-2">
+              <i class="fa-solid fa-play"></i>
+              <span data-i18n="diag_start_btn">Диагностиканы бастау</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="diagReading" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div>
+              <h3 id="diagTextTitle" class="text-base sm:text-lg font-bold text-white"></h3>
+              <span id="diagWordCount" class="font-mono-tech text-xs text-slate-400"></span>
+            </div>
+            <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950 border border-teal-500/40">
+              <i class="fa-regular fa-clock text-teal-400"></i>
+              <span id="diagTimer" class="font-mono-tech text-lg font-bold text-teal-300">00:00</span>
+            </div>
+          </div>
+          <article id="diagPassage" class="glass-subtle rounded-2xl p-5 sm:p-7 text-sm sm:text-base leading-8 text-slate-100 space-y-4"></article>
+          <div class="flex justify-end">
+            <button type="button" id="diagFinishReadBtn" class="btn-cyber-primary px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-flag-checkered"></i>
+              <span data-i18n="diag_done_btn">Оқып болдым</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="diagQuiz" class="hidden space-y-5">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h3 class="text-base sm:text-lg font-bold text-white" data-i18n="diag_quiz_heading">Түсінуді тексеру (5 сұрақ)</h3>
+            <span id="diagReadTimeBadge" class="font-mono-tech text-xs px-3 py-1 rounded-lg bg-slate-800 text-teal-300"></span>
+          </div>
+          <div id="diagQuestionsContainer" class="space-y-4"></div>
+          <div class="flex justify-end">
+            <button type="button" id="diagSubmitQuizBtn" class="btn-cyber-primary px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-calculator"></i>
+              <span data-i18n="diag_submit_btn">Нәтижені есептеу</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="diagResult" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="glass-subtle rounded-2xl p-5 text-center border-indigo-500/35">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">WPM</div>
+              <div id="diagResWpm" class="font-mono-tech text-4xl font-extrabold text-indigo-400 mt-1">0</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="diag_wpm_unit">сөз / мин</div>
+            </div>
+            <div class="glass-subtle rounded-2xl p-5 text-center border-teal-500/35">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="diag_comp_label">Түсіну %</div>
+              <div id="diagResComp" class="font-mono-tech text-4xl font-extrabold text-teal-400 mt-1">0%</div>
+              <div id="diagResCorrect" class="text-xs text-slate-400 mt-1">0 / 5</div>
+            </div>
+            <div class="glass-subtle rounded-2xl p-5 text-center border-rose-500/40 bg-gradient-to-b from-rose-500/10 to-slate-900/60">
+              <div class="text-xs font-semibold uppercase tracking-wider text-rose-300">ERS</div>
+              <div id="diagResErs" class="font-mono-tech text-4xl font-extrabold text-white mt-1">0</div>
+              <div class="text-xs text-emerald-400 font-mono-tech font-bold mt-1">+50 XP</div>
+            </div>
+          </div>
+
+          <div id="diagReviewList" class="space-y-2.5"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" id="diagRetakeBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold border border-slate-700 transition flex items-center gap-2">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span data-i18n="diag_retake_btn">Қайта тапсыру</span>
+            </button>
+            <button type="button" id="diagGoAnalyticsBtn" class="btn-cyber-primary px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-chart-line"></i>
+              <span data-i18n="diag_analytics_btn">Аналитиканы ашу</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ANALYTICS & REAL-TIME DASHBOARD -->
+    <section id="module-analytics" class="module-section space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span data-i18n="stat_total_logs">Барлық жазба саны</span>
+            <i class="fa-solid fa-database text-indigo-400"></i>
+          </div>
+          <div id="statTotalLogs" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-white mt-2">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span data-i18n="stat_unique_users">Тіркелген қолданушылар</span>
+            <i class="fa-solid fa-users text-teal-400"></i>
+          </div>
+          <div id="statUniqueUsers" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-white mt-2">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span data-i18n="stat_avg_ers">Орташа ERS</span>
+            <i class="fa-solid fa-chart-simple text-sky-400"></i>
+          </div>
+          <div id="statAvgErs" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-teal-300 mt-2">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span data-i18n="stat_best_ers">Ең үздік нәтиже</span>
+            <i class="fa-solid fa-crown text-amber-400"></i>
+          </div>
+          <div id="statBestErs" class="font-mono-tech text-2xl sm:text-3xl font-extrabold text-amber-300 mt-2">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 xl:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-400"></i>
+              <span data-i18n="podium_title">ТОП-3 Көшбасшылар Подиумы</span>
+            </h3>
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/35">
+              <span class="live-dot"></span>
+              LIVE LEADERBOARD
+            </span>
+          </div>
+          <div id="leaderboardPodium" class="min-h-[180px] flex items-end justify-center gap-3 pt-2"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 xl:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wave-square text-indigo-400"></i>
+              <span data-i18n="chart_title">Сіздің жеке ERS өсу динамикаңыз</span>
+            </h3>
+            <span id="chartUserBadge" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/90 text-slate-300 border border-slate-700"></span>
+          </div>
+          <div class="w-full rounded-xl bg-slate-950/70 border border-slate-800/90 p-2 sm:p-3 overflow-hidden">
+            <svg id="progressSvgChart" viewBox="0 0 700 175" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="live-dot"></span>
+            <h3 class="text-sm sm:text-base font-bold text-white" data-i18n="activity_title">Нақты қолданушылар белсенділігі (Real-Time Activity)</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="analyticsSearchInput" type="text" class="w-full sm:w-56 rounded-xl bg-slate-950/90 border border-slate-700 pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" placeholder="Есім бойынша іздеу...">
+            </div>
+            <button type="button" id="analyticsRefreshBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate text-teal-400"></i>
+              <span data-i18n="btn_refresh">Жаңарту</span>
+            </button>
+            <button type="button" id="analyticsCsvBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 text-xs font-semibold border border-indigo-500/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i>
+              <span data-i18n="btn_csv">CSV Жүктеу</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-900/90 text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-800">
+                <th class="py-3 px-4 font-semibold" data-i18n="col_user">Қолданушы</th>
+                <th class="py-3 px-4 font-semibold" data-i18n="col_module">Әрекет / Модуль</th>
+                <th class="py-3 px-4 font-semibold" data-i18n="col_time_device">Уақыты &amp; Құрылғысы</th>
+                <th class="py-3 px-4 font-semibold" data-i18n="col_level_xp">Деңгей &amp; XP</th>
+                <th class="py-3 px-4 font-semibold text-center" data-i18n="col_comp">Түсіну %</th>
+                <th class="py-3 px-4 font-semibold text-right" data-i18n="col_result">Нәтиже (WPM / ERS)</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-address-book text-teal-400"></i>
+            <span data-i18n="directory_title">Бірегей қолданушылар тізімі (User Directory)</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <button type="button" id="exportJsonBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-code text-teal-400"></i>
+              <span data-i18n="btn_json">JSON Сақтау</span>
+            </button>
+            <button type="button" id="clearCacheBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/35 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i>
+              <span data-i18n="btn_clear_cache">Кэшті тазалау</span>
+            </button>
+          </div>
+        </div>
+        <div id="userDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NEURO-WARMUP MODAL -->
+  <div id="warmupModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 border-teal-500/30">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-dumbbell text-teal-400"></i>
+          <span data-i18n="warmup_title">Нейро-қыздырыну &amp; Көз гимнастикасы</span>
+        </h3>
+        <button type="button" id="closeWarmupBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-warmup-tab="eyes" class="warmup-tab-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-teal-600 text-white border border-teal-400/60 transition" data-i18n="warmup_tab_eyes">Көз гимнастикасы</button>
+        <button type="button" data-warmup-tab="fingers" class="warmup-tab-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 transition" data-i18n="warmup_tab_fingers">Саусақ жаттығуы</button>
+        <button type="button" data-warmup-tab="brain" class="warmup-tab-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 transition" data-i18n="warmup_tab_brain">Зейін фокусы</button>
+      </div>
+
+      <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+        <video id="warmupVideo" controls playsinline preload="metadata" class="w-full aspect-video bg-black"></video>
+        <div id="warmupVideoFallback" class="hidden absolute inset-0 bg-slate-950/92 flex flex-col items-center justify-center p-5 text-center gap-2">
+          <i class="fa-solid fa-film text-3xl text-teal-400"></i>
+          <div id="warmupFallbackTitle" class="text-sm font-semibold text-white"></div>
+          <code id="warmupFallbackPath" class="font-mono-tech text-xs px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-teal-300"></code>
+        </div>
+      </div>
+
+      <div id="warmupInstructions" class="glass-subtle rounded-xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="completeWarmupBtn" class="btn-cyber-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span data-i18n="warmup_complete_btn">Жаттығуды аяқтау ✓</span>
+          <span class="font-mono-tech text-xs px-2 py-0.5 rounded-full bg-white/15">+15 XP</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-5 sm:p-7 space-y-5 border-indigo-500/35 relative">
+      <button type="button" id="closeAuthBtn" class="hidden absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-teal-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <i class="fa-solid fa-brain text-white text-xl"></i>
+        </div>
+        <h2 class="text-xl font-extrabold neon-gradient-text">NeuroRead PRO</h2>
+        <p class="text-xs sm:text-sm text-slate-400" data-i18n="auth_subtitle">Прогресті сақтау және рейтингке қатысу үшін жүйеге кіріңіз</p>
+      </div>
+
+      <div class="space-y-3">
+        <div id="googleSignInBtn" class="flex justify-center min-h-[42px]"></div>
+        <button type="button" id="googleFallbackBtn" class="hidden w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-sm flex items-center justify-center gap-2.5 transition">
+          <i class="fa-brands fa-google text-rose-500"></i>
+          <span data-i18n="auth_google_btn">Google арқылы кіру</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs text-slate-500">
+        <div class="flex-1 h-px bg-slate-800"></div>
+        <span data-i18n="auth_or">немесе</span>
+        <div class="flex-1 h-px bg-slate-800"></div>
+      </div>
+
+      <form id="guestLoginForm" class="space-y-3">
+        <div>
+          <label for="guestNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5" data-i18n="auth_guest_label">Қонақ режимі (Аты-жөніңіз)</label>
+          <input id="guestNameInput" type="text" maxlength="40" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" placeholder="Қонақ Оқушы">
+        </div>
+        <button type="submit" class="btn-cyber-primary w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-astronaut"></i>
+          <span data-i18n="auth_guest_btn">Қонақ ретінде бастау</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM TEXT PASTE MODAL -->
+  <div id="customTextModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-paste text-indigo-400"></i>
+          <span data-i18n="paste_modal_title">Жеке мәтін енгізу</span>
+        </h3>
+        <button type="button" id="closeCustomTextBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <textarea id="customTextInput" rows="7" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" placeholder="..."></textarea>
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span id="customTextCounter" class="font-mono-tech">0 words</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cancelCustomTextBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition" data-i18n="btn_cancel">Болдырмау</button>
+          <button type="button" id="applyCustomTextBtn" class="btn-cyber-primary px-5 py-2 rounded-xl font-semibold" data-i18n="btn_apply">Қолдану</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
