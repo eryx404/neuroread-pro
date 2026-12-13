@@ -1,6 +1,6 @@
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
-const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID';
+const SUPABASE_URL = 'https://ymnamxmkpmsyvyiyydny.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_q-PGsbkBbfAacYQ8s_PbBA_8wN4sjoS';
+const GOOGLE_CLIENT_ID = '656834291064-sc980nss21f5ll4m66ukn97l87aehmev.apps.googleusercontent.com';
 
 const STORAGE_LOGS_KEY = 'neuroread_real_logs_v2';
 const STORAGE_USER_KEY = 'neuroread_user_v2';
